@@ -1,108 +1,74 @@
-# Smart Home Control Center 🏠
+# Smart Home Control Center
 
-Detta projekt är en "Smart Home Hub" byggd i C# (.NET) som demonstrerar praktisk användning av objektorienterade designmönster. 
-Systemet hanterar enheter (lampor, termostater, dörrlås) och använder mönster för att skapa en modulär, skalbar och lättskött arkitektur.
+**A smart home hub in C# that shows five object-oriented design patterns working together.**
 
-## 🚀 Hur man kör programmet
+The hub controls lamps, thermostats and door locks. Each pattern solves a real problem in the system: keeping devices decoupled from the UI, recording actions so they can be undone, switching the whole home between modes, and giving the program one simple entry point.
 
-1. Klona repot, exempelvis genom "git clone https://github.com/Jocke-1994/Smart-Home-Control.git" i git bash.
-2. Öppna en terminal i projektets rotmapp (där `.csproj`-filen ligger).
-3. Kör programmet med kommandot:
-   `dotnet run`
+## Design patterns
 
-## 📁 Projektstruktur
+| Pattern | Where | Problem it solves |
+|:---|:---|:---|
+| **Observer** | `Observer/` | When a device changes, the dashboard, the audit log and the mobile alert are notified automatically. The device doesn't know they exist. |
+| **Command** | `Commands/` | Actions such as `TurnOnCommand` and `SetTemperatureCommand` are objects, so they can be stored in a history, undone and replayed. |
+| **Strategy** | `Modes/` | `NormalMode`, `EcoMode` and `PartyMode` change how the whole home behaves without a wall of `if` statements. Modes can be swapped at runtime. |
+| **Facade** | `SmartHomeFacade.cs` | `Program.cs` calls simple methods like `MorningRoutine()` instead of wiring up observers, commands and invokers itself. |
+| **Singleton** | `Logger.cs` | One shared logger for the whole system, reached through `Logger.Instance.Log()`. |
 
-````text
-SmartHomeControl/
-├── Commands/
-│   ├── ICommand.cs
-│   ├── SmartHomeInvoker.cs
-│   ├── TurnOnCommand.cs
-│   ├── TurnOffCommand.cs
-│   └── SetTemperatureCommand.cs
-├── Devices/
-│   ├── IDevice.cs
-│   ├── Light.cs
-│   ├── Thermostat.cs
-│   └── DoorLock.cs
-├── Modes/
-│   ├── ISmartHomeMode.cs
-│   ├── NormalMode.cs
-│   ├── EcoMode.cs
-│   └── PartyMode.cs
-├── Observer/
-│   ├── IObserver.cs
-│   ├── ISubject.cs
-│   ├── Dashboard.cs
-│   ├── AuditLog.cs
-│   └── MobileAppAlert.cs
-├── Logger.cs
-├── SmartHomeFacade.cs
-├── Program.cs
-└── SmartHomeControl.csproj
-````
+## Class diagram
 
-Designmönster i koden
-Här är de fem mönster som implementerats och vilket problem de löser:
+The diagram shows how `SmartHomeFacade` sits in front of the patterns, and how devices, commands and modes relate.
 
-Observer (Live-uppdateringar): Finns i mappen Observer/ och gränssnittet ISubject. Mönstret frikopplar enheterna från användargränssnittet och loggningen. När en enhet ändrar status notifieras tre lyssnare (Dashboard, AuditLog, MobileAppAlert) automatiskt, utan att enheten behöver veta om deras existens.
+![Class diagram of the smart home hub](images/Smart_Home_Diagram.png)
 
-Command (Klick och actions): Finns i mappen Commands/. Kapslar in begäranden som objekt (t.ex. TurnOnCommand eller SetTemperatureCommand). Detta löser problemet med att spara historik och gör det möjligt att bygga funktioner som Undo och Replay (köra tidigare kommandon igen).
+## Demo output
 
-Strategy (Olika lägen): Finns i mappen Modes/. Används för att dynamiskt ändra hur hela hemmet agerar (t.ex. EcoMode eller PartyMode). Istället för massiva if-satser i huvudprogrammet kapslas reglerna in i separata, utbytbara algoritmklasser.
+What the console prints when the program runs (the program text is in Swedish):
 
-Facade (Enkelt API): Finns i SmartHomeFacade.cs. Ger ett förenklat gränssnitt till det komplexa systemet bakom. Huvudprogrammet (Program.cs) behöver inte hålla koll på listor, manuella kopplingar av Observers eller Command-invokers, utan kan styra systemet via enkla anrop som MorningRoutine().
-
-Singleton (Gemensam instans): Finns i Logger.cs. Säkerställer att det bara existerar en enda instans av loggern i hela systemet. Detta gör att alla klasser kan skriva till samma loggflöde via en global åtkomstpunkt (Logger.Instance.Log()).
-
-## Klassdiagram
-(OBS: Bilden visar hur SmartHomeFacade agerar gränssnitt för de underliggande mönstren och relationerna mellan enheter, kommandon och lägen).
-![Smart Home Diagram](images/Smart_Home_Diagram.png)
-
-## Demo Output
-- Såhär ser utskriften ut i konsolen när programmet körs:
-
-````
-[LOG] 15:07:50: Kökslampa lades till i hubben.
-[LOG] 15:07:50: Vardagsrumstermostat lades till i hubben.
-[LOG] 15:07:50: Ytterdörr lades till i hubben.
-
+```
 --- Startar Morgonrutin ---
 [LOG] 15:07:50: Kökslampa tändes.
 [Dashboard] Live-uppdatering: Kökslampa har ändrats.
 [Audit] Säkerhetslogg: Statusändring registrerad på 'Kökslampa'.
 [LOG] 15:07:50: [Mobilapp] Pushnotis: Kökslampa ändrade status.
 [LOG] 15:07:50: Vardagsrumstermostat ställdes in på 21°C.
-[Dashboard] Live-uppdatering: Vardagsrumstermostat har ändrats.
-[Audit] Säkerhetslogg: Statusändring registrerad på 'Vardagsrumstermostat'.
-[LOG] 15:07:50: [Mobilapp] Pushnotis: Vardagsrumstermostat ändrade status.
 
 *** Aktiverar Eco Mode ***
 [LOG] 15:07:50: Kökslampa släcktes.
-[Dashboard] Live-uppdatering: Kökslampa har ändrats.
-[Audit] Säkerhetslogg: Statusändring registrerad på 'Kökslampa'.
-[LOG] 15:07:50: [Mobilapp] Pushnotis: Kökslampa ändrade status.
 [LOG] 15:07:50: Vardagsrumstermostat ställdes in på 18°C.
-[Dashboard] Live-uppdatering: Vardagsrumstermostat har ändrats.
-[Audit] Säkerhetslogg: Statusändring registrerad på 'Vardagsrumstermostat'.
-[LOG] 15:07:50: [Mobilapp] Pushnotis: Vardagsrumstermostat ändrade status.
 [LOG] 15:07:50: Ytterdörr låstes.
-[Dashboard] Live-uppdatering: Ytterdörr har ändrats.
-[Audit] Säkerhetslogg: Statusändring registrerad på 'Ytterdörr'.
-[LOG] 15:07:50: [Mobilapp] Pushnotis: Ytterdörr ändrade status.
 
 --- Testar Undo via Facade ---
 [LOG] 15:07:50: Ångrar senaste kommandot...
 [LOG] 15:07:50: Kökslampa tändes.
-[Dashboard] Live-uppdatering: Kökslampa har ändrats.
-[Audit] Säkerhetslogg: Statusändring registrerad på 'Kökslampa'.
-[LOG] 15:07:50: [Mobilapp] Pushnotis: Kökslampa ändrade status.
 
 Systemtest klart!
-````
+```
 
-## Reflektion - När ska man INTE använda design mönster?
+One device change reaches three observers at once. Eco mode switches off the lamp, lowers the temperature and locks the door in one call. Undo reverses the last command, so the lamp comes back on.
 
-När det inte behövs. En enda lampa behöver inte Command (fjärrkontroll) eller Observer (lyssnare), så att ha med det innebär bara kod som inte fyller någon nytta alls. 
-Designmönster bör användas om/när ett system växer och man behöver anpassa det till olika situationer. 
-Annars tillför de bara onödig komplexitet som gör koden svårare att läsa och underhålla.
+## Run locally
+
+You need the .NET 10 SDK.
+
+```bash
+git clone https://github.com/Jocke-1994/Smart-Home-Control.git
+cd Smart-Home-Control
+dotnet run
+```
+
+## Structure
+
+```
+Smart-Home-Control/
+├── Commands/   ICommand, SmartHomeInvoker, TurnOn, TurnOff, SetTemperature
+├── Devices/    IDevice, Light, Thermostat, DoorLock
+├── Modes/      ISmartHomeMode, Normal, Eco, Party
+├── Observer/   IObserver, ISubject, Dashboard, AuditLog, MobileAppAlert
+├── Logger.cs           singleton logger
+├── SmartHomeFacade.cs  simple API over the whole system
+└── Program.cs
+```
+
+## Reflection: when not to use design patterns
+
+When the problem doesn't need them. A single lamp doesn't need a Command or an Observer, and adding them only adds code that serves no purpose. Patterns earn their place when a system grows and has to adapt to different situations. Before that, they add complexity that makes the code harder to read and maintain.
